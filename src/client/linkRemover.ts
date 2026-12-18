@@ -32,7 +32,7 @@ export function initLinkRemover(): void {
   const statusBox = document.getElementById('link-status')!;
   const resultContainer = document.getElementById('link-result')!;
 
-  let isFetching = false;
+  let activeController: AbortController | null = null;
   let lastProcessedUrl = '';
 
   function showError(msg: string): void {
@@ -51,7 +51,6 @@ export function initLinkRemover(): void {
   }
 
   function setLoading(loading: boolean): void {
-    isFetching = loading;
     spinner.classList.toggle('hidden', !loading);
     form.classList.toggle('is-loading', loading);
   }
@@ -90,6 +89,9 @@ export function initLinkRemover(): void {
       const avatar = document.createElement('img');
       avatar.src = media.author.avatar;
       avatar.alt = media.author.nickname;
+      avatar.width = 46;
+      avatar.height = 46;
+      avatar.decoding = 'async';
       avatar.className = 'result-avatar';
       avatar.referrerPolicy = 'no-referrer';
       header.appendChild(avatar);
@@ -127,6 +129,7 @@ export function initLinkRemover(): void {
       videoEl.poster = media.cover;
       videoEl.controls = true;
       videoEl.playsInline = true;
+      videoEl.preload = 'metadata';
       videoEl.className = 'result-video-player';
       body.appendChild(videoEl);
 
@@ -213,7 +216,8 @@ export function initLinkRemover(): void {
         const img = document.createElement('img');
         img.src = imgUrl;
         img.alt = `TikTok Photo ${idx + 1}`;
-        img.loading = 'lazy';
+        img.loading = idx < 4 ? 'eager' : 'lazy';
+        img.decoding = 'async';
         img.referrerPolicy = 'no-referrer';
 
         const dlBtn = document.createElement('button');
@@ -235,7 +239,6 @@ export function initLinkRemover(): void {
   }
 
   async function processInput(raw: string, force = false): Promise<void> {
-    if (isFetching) return;
     const trimmed = raw.trim();
     if (!trimmed) return;
 
@@ -246,6 +249,11 @@ export function initLinkRemover(): void {
     }
 
     if (!force && extracted === lastProcessedUrl) return;
+
+    // Cancel any in-flight request so rapid re-pastes respond immediately
+    activeController?.abort();
+    const controller = new AbortController();
+    activeController = controller;
     lastProcessedUrl = extracted;
 
     clearError();
@@ -254,7 +262,11 @@ export function initLinkRemover(): void {
     resultContainer.classList.add('hidden');
 
     try {
-      const result = await resolveTikTokUrl(extracted, { apiEndpoint: DEFAULT_API_ENDPOINT });
+      const result = await resolveTikTokUrl(extracted, {
+        apiEndpoint: DEFAULT_API_ENDPOINT,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
       try {
         localStorage.setItem(STORAGE_LAST_URL_KEY, extracted);
         localStorage.setItem(
@@ -266,10 +278,14 @@ export function initLinkRemover(): void {
       }
       renderResult(result);
     } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
       lastProcessedUrl = '';
       showError(err instanceof Error ? err.message : 'Failed to fetch TikTok media.');
     } finally {
-      setLoading(false);
+      if (activeController === controller) {
+        activeController = null;
+        setLoading(false);
+      }
     }
   }
 

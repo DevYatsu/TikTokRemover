@@ -10,5 +10,7 @@ export default defineConfig({
   base: isGitHubPages ? `/${repoName}/` : '/',
   build: {
     assets: '_assets',
+    // Inline the tiny ~1.5KB gzipped stylesheet directly into HTML for zero render-blocking requests
+    inlineStylesheets: 'always',
   },
 });

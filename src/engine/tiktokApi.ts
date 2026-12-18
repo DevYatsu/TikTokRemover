@@ -130,7 +130,7 @@ export function normalizeTikWmResponse(
 
 export async function resolveTikTokUrl(
   rawInput: string,
-  options?: { apiEndpoint?: string; fetchImpl?: typeof fetch },
+  options?: { apiEndpoint?: string; fetchImpl?: typeof fetch; signal?: AbortSignal },
 ): Promise<TikTokMediaResult> {
   const url = extractTikTokUrl(rawInput);
   if (!url) {
@@ -147,8 +147,10 @@ export async function resolveTikTokUrl(
     res = await fetchFn(requestUrl, {
       method: 'GET',
       headers: { Accept: 'application/json' },
+      signal: options?.signal,
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
     throw new Error('Network error while contacting the resolver API. Check your connection or try again.');
   }
 
