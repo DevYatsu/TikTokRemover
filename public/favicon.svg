@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#000000" />
+  <g transform="translate(0, 1)">
+    <!-- Cyan offset -->
+    <path
+      d="M36 14v23.5a9.5 9.5 0 1 1-6.5-9v6.2a3.5 3.5 0 1 0 2.5 3.3V14h4c1.2 4.4 4.7 7.8 9.2 8.7v4.3c-3.6-.3-6.8-1.8-9.2-4.2z"
+      fill="#25F4EE"
+      transform="translate(-2.2, -1.6)"
+    />
+    <!-- Pink offset -->
+    <path
+      d="M36 14v23.5a9.5 9.5 0 1 1-6.5-9v6.2a3.5 3.5 0 1 0 2.5 3.3V14h4c1.2 4.4 4.7 7.8 9.2 8.7v4.3c-3.6-.3-6.8-1.8-9.2-4.2z"
+      fill="#FE2C55"
+      transform="translate(2.2, 1.6)"
+    />
+    <!-- Crisp white foreground -->
+    <path
+      d="M36 14v23.5a9.5 9.5 0 1 1-6.5-9v6.2a3.5 3.5 0 1 0 2.5 3.3V14h4c1.2 4.4 4.7 7.8 9.2 8.7v4.3c-3.6-.3-6.8-1.8-9.2-4.2z"
+      fill="#FFFFFF"
+    />
+  </g>
+</svg>
